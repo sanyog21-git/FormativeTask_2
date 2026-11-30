@@ -1,0 +1,156 @@
+import swiftbot.*;
+import java.util.Random;
+
+public class SimonSwiftBotFR01to07 {
+
+    private static final SwiftBotAPI swiftBot = SwiftBotAPI.INSTANCE;
+
+    // FR01: Assign a unique colour to each selected LED
+    private static final Underlight[] leds = {
+        Underlight.FRONT_LEFT,
+        Underlight.FRONT_RIGHT,
+        Underlight.MIDDLE_LEFT,
+        Underlight.MIDDLE_RIGHT
+    };
+
+    private static final String[] colours = {
+        "RED", "GREEN", "BLUE", "YELLOW"
+    };
+
+    private static final int[][] rgbColours = {
+        {255, 0, 0},       // Red
+        {0, 255, 0},       // Green
+        {0, 0, 255},       // Blue
+        {255, 255, 0}      // Yellow
+    };
+
+    // FR03: Each LED has a unique button
+    private static final Button[] buttons = {
+        Button.A,
+        Button.B,
+        Button.X,
+        Button.Y
+    };
+
+    // FR02 and FR04: The mappings remain unchanged throughout the program
+    private static boolean buttonPressed = false;
+    private static Button lastButtonPressed = null;
+
+    private static final Random random = new Random();
+
+    public static void main(String[] args) {
+
+        // FR01-FR04: Display the fixed LED, colour and button mappings
+        displayMappings();
+
+        // Register the four SwiftBot buttons
+        registerButtons();
+
+        // FR06: Generate one random colour at the beginning
+        int generatedColour = random.nextInt(4);
+
+        System.out.println("\nFirst colour generated: "
+                + colours[generatedColour]);
+
+        // FR07: Display the generated colour using the corresponding LED
+        blinkColour(generatedColour);
+
+        // FR05: Wait for the corresponding button to be pressed
+        waitForButton();
+
+        // Check whether the pressed button matches the displayed colour
+        Button correctButton = buttons[generatedColour];
+
+        if (lastButtonPressed == correctButton) {
+            System.out.println("Correct button pressed!");
+        } else {
+            System.out.println("Incorrect button pressed.");
+        }
+
+        // This is the end of FR01-FR07.
+        // No further game functionality is implemented.
+    }
+
+    // FR01-FR04
+    private static void displayMappings() {
+
+        System.out.println("===== SWIFTBOT COLOUR MAPPING =====");
+
+        for (int i = 0; i < 4; i++) {
+
+            System.out.println(
+                colours[i] + " -> LED: " + leds[i]
+                + " -> Button: " + buttons[i]
+            );
+        }
+    }
+
+    // FR03 and FR05: Set up button input
+    private static void registerButtons() {
+
+        swiftBot.enableButton(Button.A, () -> {
+            lastButtonPressed = Button.A;
+            buttonPressed = true;
+        });
+
+        swiftBot.enableButton(Button.B, () -> {
+            lastButtonPressed = Button.B;
+            buttonPressed = true;
+        });
+
+        swiftBot.enableButton(Button.X, () -> {
+            lastButtonPressed = Button.X;
+            buttonPressed = true;
+        });
+
+        swiftBot.enableButton(Button.Y, () -> {
+            lastButtonPressed = Button.Y;
+            buttonPressed = true;
+        });
+    }
+
+    // FR07: Blink the LED assigned to the generated colour
+    private static void blinkColour(int colourIndex) {
+
+        Underlight selectedLED = leds[colourIndex];
+        int[] selectedColour = rgbColours[colourIndex];
+
+        System.out.println("Displaying " + colours[colourIndex]);
+
+        // Blink the selected LED 3 times
+        for (int i = 0; i < 3; i++) {
+
+            swiftBot.setUnderlight(selectedLED, selectedColour);
+            sleep(500);
+
+            // Turn the selected LED off
+            swiftBot.setUnderlight(selectedLED, new int[]{0, 0, 0});
+            sleep(500);
+        }
+    }
+
+    // FR05: Wait for the user to press a button
+    private static void waitForButton() {
+
+        buttonPressed = false;
+        lastButtonPressed = null;
+
+        System.out.println("\nPress the button matching the displayed colour.");
+
+        while (!buttonPressed) {
+            sleep(100);
+        }
+
+        System.out.println("Button pressed: " + lastButtonPressed);
+    }
+
+    // Pause the program for a specified number of milliseconds
+    private static void sleep(long milliseconds) {
+
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}
